@@ -28,11 +28,15 @@ public class Flycode extends LinearOpMode {
 
     private DcMotor transfer;
 
-    private DcMotorEx nectarFly;
+    private DcMotorEx flywheel;
+    public Servo blocker;
+    public Servo flower;
 
-    private DcMotorEx pollenFly;
+    //private DcMotorEx nectarFly;
 
-    private Limelight3A limelight;
+    //private DcMotorEx pollenFly;
+
+    //private Limelight3A limelight;
 
 
 
@@ -43,21 +47,25 @@ public class Flycode extends LinearOpMode {
 
         // Initialize the hardware variables. Note that the strings used here must correspond
         // to the names assigned during the robot configuration step on the DS or RC devices.
-        FL = hardwareMap.get(DcMotor.class, "FL");
-        BL = hardwareMap.get(DcMotor.class, "BL");
-        FR = hardwareMap.get(DcMotor.class, "FR");
-        BR = hardwareMap.get(DcMotor.class, "BR");
+        FL = hardwareMap.get(DcMotor.class, "fL");
+        BL = hardwareMap.get(DcMotor.class, "bL");
+        FR = hardwareMap.get(DcMotor.class, "fR");
+        BR = hardwareMap.get(DcMotor.class, "bR");
         intake = hardwareMap.get(DcMotor.class, "intake");
         transfer = hardwareMap.get(DcMotor.class, "transfer");
-        pollenFly = hardwareMap.get(DcMotorEx.class, "pollenFly");
-        nectarFly = hardwareMap.get(DcMotorEx.class, "nectarFly");
-        limelight = hardwareMap.get(Limelight3A.class, "limelight");
-        limelight.pipelineSwitch(0);
-        limelight.start();
-        pollenFly.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
-        pollenFly.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
-        nectarFly.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
-        nectarFly.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+        flywheel = hardwareMap.get(DcMotor.class, "launch");
+        blocker = hardwareMap.get(Servo.class, "blocker");
+        flower = hardwareMap.get(Servo.class, "flower1");
+
+       // pollenFly = hardwareMap.get(DcMotorEx.class, "pollenFly");
+       // nectarFly = hardwareMap.get(DcMotorEx.class, "nectarFly");
+       // limelight = hardwareMap.get(Limelight3A.class, "limelight");
+       // limelight.pipelineSwitch(0);
+       // limelight.start();
+       // pollenFly.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
+       // pollenFly.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+        // nectarFly.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
+        //nectarFly.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
 
         // ########################################################################################
         // !!!            IMPORTANT Drive Information. Test your motor directions.            !!!!!
@@ -112,17 +120,24 @@ public class Flycode extends LinearOpMode {
 
 
 //  INTAKE  INTAKE  INTAKE  INTAKE  INTAKE  INTAKE  INTAKE  INTAKE  INTAKE  INTAKE  INTAKE  INTAKE  INTAKE  INTAKE
-            if(gamepad1.a){
+            if(gamepad1.a||gamepad1.dpad_down){
                 intake.setPower(1);
-            } else if(gamepad1.b){
+            } else if(gamepad1.b||gamepad1.dpad_up){
                 intake.setPower(-1);
             }else{
                 intake.setPower(0);
             }
-//  TRANSFER TRANSFER TRANSFER TRANSFER TRANSFER TRANSFER TRANSFER TRANSFER TRANSFER TRANSFER TRANSFER TRANSFER
-            if(gamepad1.y){
+
+            if (gamepad1.right_bumper){
+                flower.setPosition(0);
+            }
+            else {
+                flower.setPosition(0.6);
+            }
+            //  TRANSFER TRANSFER TRANSFER TRANSFER TRANSFER TRANSFER TRANSFER TRANSFER TRANSFER TRANSFER TRANSFER TRANSFER
+            if(gamepad1.dpad_up){
                 transfer.setPower(1);
-            } else if(gamepad1.x){
+            } else if(gamepad1.dpad_down){
                 transfer.setPower(-1);
             }else{
                 transfer.setPower(0);
@@ -131,31 +146,30 @@ public class Flycode extends LinearOpMode {
 
 //  FLYWHEEL  FLYWHEEL  FLYWHEEL  FLYWHEEL  FLYWHEEL  FLYWHEEL  FLYWHEEL  FLYWHEEL  FLYWHEEL  FLYWHEEL  FLYWHEEL  FLYWHEEL  FLYWHEEL
             if (gamepad1.right_trigger > .1) {
-               nectarFly.setVelocity(shootingSpeed);
+               flywheel.setVelocity(shootingSpeed);
             } else {
-                nectarFly.setVelocity(offSpeed);
+                flywheel.setVelocity(offSpeed);
             }
-            if (gamepad1.left_trigger > .1) {
-                pollenFly.setVelocity(shootingSpeed);
-
+            if (gamepad1.left_bumper) {
+                blocker.setPosition(0.34);
             } else {
-                pollenFly.setVelocity(offSpeed);
+                blocker.setPosition(0.5);
             }
 //  LIMELIGHT  LIMELIGHT  LIMELIGHT  LIMELIGHT  LIMELIGHT  LIMELIGHT  LIMELIGHT  LIMELIGHT  LIMELIGHT  LIMELIGHT
-
-            LLResult data = limelight.getLatestResult();
-            if (data != null && data.isValid()) {
-                double tx = data.getTx(); // Horizontal offset from target
-                double ty = data.getTy(); // Vertical offset from target
-                telemetry.addData("Target X", tx);
-                telemetry.addData("Target Y", ty);
-            } else {
-                telemetry.addData("Target", "No valid target");
-            }
-
-
-
-            // Send calculated power to wheels
+//
+//            LLResult data = limelight.getLatestResult();
+//            if (data != null && data.isValid()) {
+//                double tx = data.getTx(); // Horizontal offset from target
+//                double ty = data.getTy(); // Vertical offset from target
+//                telemetry.addData("Target X", tx);
+//                telemetry.addData("Target Y", ty);
+//            } else {
+//                telemetry.addData("Target", "No valid target");
+//            }
+//
+//
+//
+//            // Send calculated power to wheels
             FL.setPower(frontLeftPower);
             FR.setPower(frontRightPower);
             BL.setPower(backLeftPower);
@@ -163,8 +177,7 @@ public class Flycode extends LinearOpMode {
 
             // Show the elapsed game time and wheel power.
             telemetry.addData("Status", "Run Time: " + runtime.toString());
-            telemetry.addData("Pollen Flywheel Velocity", pollenFly.getVelocity());
-            telemetry.addData("Nectar Flywheel Velocity", nectarFly.getVelocity());
+
 
             telemetry.update();
         }
