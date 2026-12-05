@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.hardware.limelightvision.LLResult;
@@ -13,7 +14,7 @@ import com.qualcomm.hardware.limelightvision.Limelight3A;
 
 
 
-@TeleOp(name="Basic: Omni Linear OpMode", group="Linear OpMode")
+@TeleOp(name="Fly Code", group="Linear OpMode")
 
 public class Flycode extends LinearOpMode {
 
@@ -53,7 +54,7 @@ public class Flycode extends LinearOpMode {
         BR = hardwareMap.get(DcMotor.class, "bR");
         intake = hardwareMap.get(DcMotor.class, "intake");
         transfer = hardwareMap.get(DcMotor.class, "transfer");
-        flywheel = hardwareMap.get(DcMotor.class, "launch");
+        flywheel = hardwareMap.get(DcMotorEx.class, "launch");
         blocker = hardwareMap.get(Servo.class, "blocker");
         flower = hardwareMap.get(Servo.class, "flower1");
 
