@@ -69,7 +69,12 @@ public class autoOne extends OpMode{
         return sequential(
                 follow(follower, scorepreloads()),
                 follow(follower, movetoflower1()),
-                follow(follower, backup())
+                follow(follower, intakeflower1()),
+                follow(follower, backup()),
+                follow(follower, scoreflower1()),
+                follow(follower, intakeflower2()),
+                follow(follower, backup2()),
+                follow(follower, park())
 
         );
     }
