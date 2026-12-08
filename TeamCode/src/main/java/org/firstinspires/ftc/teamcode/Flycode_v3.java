@@ -120,7 +120,7 @@ public class Flycode_v3 extends LinearOpMode {
             }
 
             // 6. Drive Mecanum (autoTurnPower overrides manual turning during a shot)
-            driveRobotCentric(isShooting, autoTurnPower);
+            driveFieldCentric(isShooting, autoTurnPower);
 
             // 7. Handle manual intake and outtake/unjam controls
             handleIntakeAndTransfer(isShooting);
@@ -169,7 +169,7 @@ public class Flycode_v3 extends LinearOpMode {
 
         // Initialize goBILDA Pinpoint Odometry Computer
         pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
-        pinpoint.setOffsets(0.1859736067103589, 3.405213243379368, DistanceUnit.MM); // Replace with your pod offsets from robot center (mm)
+        pinpoint.setOffsets(-84.0, -168.0, DistanceUnit.MM); // Replace with your pod offsets from robot center (mm)
         pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
         pinpoint.setEncoderDirections(
                 GoBildaPinpointDriver.EncoderDirection.FORWARD,
@@ -249,33 +249,6 @@ public class Flycode_v3 extends LinearOpMode {
         backLeft.setPower((rotY - rotX + rx) / denominator);
         frontRight.setPower((rotY - rotX - rx) / denominator);
         backRight.setPower((rotY + rotX - rx) / denominator);
-    }
-
-    /**
-     * Robot-Centric Mecanum Drive with Auto-Aim Heading Override.
-     */
-    private void driveRobotCentric(boolean autoAimActive, double autoTurnPower) {
-        double y = -gamepad1.left_stick_y;
-        double x =  gamepad1.left_stick_x * 1.1;
-
-        // Use auto-aim rotation while shooting unless the driver manually overrides with right stick
-        double rx;
-        if (autoAimActive && Math.abs(gamepad1.right_stick_x) < 0.1) {
-            rx = autoTurnPower;
-        } else {
-            rx = gamepad1.right_stick_x;
-        }
-
-        // Optional: keep IMU/odometry reset if you still want a quick reset button for Pinpoint
-        if (gamepad1.options) {
-            pinpoint.resetPosAndIMU();
-        }
-
-        double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rx), 1.0);
-        frontLeft.setPower((y + x + rx) / denominator);
-        backLeft.setPower((y - x + rx) / denominator);
-        frontRight.setPower((y - x - rx) / denominator);
-        backRight.setPower((y + x - rx) / denominator);
     }
 
     /**
