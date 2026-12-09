@@ -1,5 +1,3 @@
-
-
 package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
@@ -39,10 +37,6 @@ public class Flycode_v2 extends LinearOpMode {
     private DcMotorEx flywheel;
     public Servo blocker, flower;
 
-    //private DcMotorEx nectarFly;
-
-    //private DcMotorEx pollenFly;
-
     private Limelight3A limelight;
 
     private double lastError = 0.0;
@@ -70,24 +64,13 @@ public class Flycode_v2 extends LinearOpMode {
         blocker = hardwareMap.get(Servo.class, "blocker");
         flower = hardwareMap.get(Servo.class, "flower1");
 
-        // pollenFly = hardwareMap.get(DcMotorEx.class, "pollenFly");
-        // nectarFly = hardwareMap.get(DcMotorEx.class, "nectarFly");
+
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
         limelight.setPollRateHz(100);
         limelight.pipelineSwitch(LIMELIGHT_PIPELINE);
         limelight.start();
 
 
-        // ########################################################################################
-        // !!!            IMPORTANT Drive Information. Test your motor directions.            !!!!!
-        // ########################################################################################
-        // Most robots need the motors on one side to be reversed to drive forward.
-        // The motor reversals shown here are for a "direct drive" robot (the wheels turn the same direction as the motor shaft)
-        // If your robot has additional gear reductions or uses a right-angled drive, it's important to ensure
-        // that your motors are turning in the correct direction.  So, start out with the reversals here, BUT
-        // when you first test your robot, push the left joystick forward and observe the direction the wheels turn.
-        // Reverse the direction (flip FORWARD <-> REVERSE ) of any wheel that runs backward
-        // Keep testing until ALL the wheels move the robot forward when you push the left joystick forward.
         FL.setDirection(DcMotor.Direction.REVERSE);
         BL.setDirection(DcMotor.Direction.REVERSE);
         FR.setDirection(DcMotor.Direction.FORWARD);
@@ -177,7 +160,7 @@ public class Flycode_v2 extends LinearOpMode {
                 blocker.setPosition(0.5);
             }
 //  LIMELIGHT  LIMELIGHT  LIMELIGHT  LIMELIGHT  LIMELIGHT  LIMELIGHT  LIMELIGHT  LIMELIGHT  LIMELIGHT  LIMELIGHT
-//
+
 //            LLResult data = limelight.getLatestResult();
 //            if (data != null && data.isValid()) {
 //                double tx = data.getTx(); // Horizontal offset from target
@@ -187,10 +170,8 @@ public class Flycode_v2 extends LinearOpMode {
 //            } else {
 //                telemetry.addData("Target", "No valid target");
 //            }
-//
-//
-//
-//            // Send calculated power to wheels
+
+            // Send calculated power to wheels
             FL.setPower(frontLeftPower);
             FR.setPower(frontRightPower);
             BL.setPower(backLeftPower);
