@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -14,7 +15,7 @@ import com.qualcomm.hardware.limelightvision.Limelight3A;
 import java.util.List;
 
 
-
+@Config
 @TeleOp(name="FlyCode_v2", group="Linear OpMode")
 
 public class Flycode_v2 extends LinearOpMode {
@@ -29,7 +30,8 @@ public class Flycode_v2 extends LinearOpMode {
     public static double MAX_STALE_MS  = 100;    // ignore Limelight data older than this
     public static int    TARGET_TAG_ID = -1;     // -1 = use any valid result. Otherwise only aim at this AprilTag ID.
     public static int    LIMELIGHT_PIPELINE = 0; // the pipeline you set up for your target in the Limelight web UI
-
+    public static double flowerDown = 0;
+    public static double flowerUp = 0.6;
     // Declare OpMode members for each of the 4 motors.
     private ElapsedTime runtime = new ElapsedTime();
     private DcMotor FL, BL, FR, BR;
@@ -133,10 +135,10 @@ public class Flycode_v2 extends LinearOpMode {
             }
 
             if (gamepad1.right_bumper){
-                flower.setPosition(0);
+                flower.setPosition(flowerDown);
             }
             else {
-                flower.setPosition(0.6);
+                flower.setPosition(flowerUp);
             }
             //  TRANSFER TRANSFER TRANSFER TRANSFER TRANSFER TRANSFER TRANSFER TRANSFER TRANSFER TRANSFER TRANSFER TRANSFER
             if(gamepad1.dpad_up){
