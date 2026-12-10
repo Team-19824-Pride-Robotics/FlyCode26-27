@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -14,7 +15,7 @@ import com.qualcomm.hardware.limelightvision.Limelight3A;
 import java.util.List;
 
 
-
+@Configurable
 @TeleOp(name="FlyCode_v2", group="Linear OpMode")
 
 public class Flycode_v2 extends LinearOpMode {

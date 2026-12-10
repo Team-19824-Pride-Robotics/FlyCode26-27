@@ -2,6 +2,7 @@
 
 package org.firstinspires.ftc.teamcode;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -13,7 +14,7 @@ import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 
 
-
+@Configurable
 @TeleOp(name="Fly Code", group="Linear OpMode")
 
 public class Flycode extends LinearOpMode {
@@ -33,15 +34,13 @@ public class Flycode extends LinearOpMode {
     public Servo blocker;
     public Servo flower;
 
-    //private DcMotorEx nectarFly;
-
-    //private DcMotorEx pollenFly;
-
-    //private Limelight3A limelight;
-
-
+   public static double blockerUP = 0.5;
+   public static double blockerDOWN = 0.36;
+    public static double flowerUP = 0.74;
+    public static double flowerDOWN = 0.20;
 
     public static int shootingSpeed = 1500;
+    public static int idleSpeed = 750;
     public static int offSpeed = 0;
     @Override
     public void runOpMode() {
@@ -78,10 +77,11 @@ public class Flycode extends LinearOpMode {
         // when you first test your robot, push the left joystick forward and observe the direction the wheels turn.
         // Reverse the direction (flip FORWARD <-> REVERSE ) of any wheel that runs backward
         // Keep testing until ALL the wheels move the robot forward when you push the left joystick forward.
-        FL.setDirection(DcMotor.Direction.REVERSE);
-        BL.setDirection(DcMotor.Direction.REVERSE);
-        FR.setDirection(DcMotor.Direction.FORWARD);
-        BR.setDirection(DcMotor.Direction.FORWARD);
+        FR.setDirection(DcMotor.Direction.REVERSE);
+        BR.setDirection(DcMotor.Direction.REVERSE);
+        flywheel.setDirection(DcMotor.Direction.REVERSE);
+        FL.setDirection(DcMotor.Direction.FORWARD);
+        BL.setDirection(DcMotor.Direction.FORWARD);
 
         // Wait for the game to start (driver presses START)
         telemetry.addData("Status", "Initialized");
@@ -121,24 +121,24 @@ public class Flycode extends LinearOpMode {
 
 
 //  INTAKE  INTAKE  INTAKE  INTAKE  INTAKE  INTAKE  INTAKE  INTAKE  INTAKE  INTAKE  INTAKE  INTAKE  INTAKE  INTAKE
-            if(gamepad1.a||gamepad1.dpad_down){
+            if(gamepad1.a||gamepad1.dpad_up || gamepad2.a || gamepad2.dpad_up){
                 intake.setPower(1);
-            } else if(gamepad1.b||gamepad1.dpad_up){
+            } else if(gamepad1.b||gamepad1.dpad_down|| gamepad2.b || gamepad2.dpad_down){
                 intake.setPower(-1);
             }else{
                 intake.setPower(0);
             }
 
-            if (gamepad1.right_bumper){
-                flower.setPosition(0);
+            if (gamepad1.right_bumper||gamepad2.right_bumper){
+                flower.setPosition(flowerDOWN);
             }
             else {
-                flower.setPosition(0.6);
+                flower.setPosition(flowerUP);
             }
             //  TRANSFER TRANSFER TRANSFER TRANSFER TRANSFER TRANSFER TRANSFER TRANSFER TRANSFER TRANSFER TRANSFER TRANSFER
-            if(gamepad1.dpad_up){
+            if(gamepad1.dpad_up || gamepad2.dpad_up){
                 transfer.setPower(1);
-            } else if(gamepad1.dpad_down){
+            } else if(gamepad1.dpad_down || gamepad2.dpad_down){
                 transfer.setPower(-1);
             }else{
                 transfer.setPower(0);
@@ -146,15 +146,15 @@ public class Flycode extends LinearOpMode {
 
 
 //  FLYWHEEL  FLYWHEEL  FLYWHEEL  FLYWHEEL  FLYWHEEL  FLYWHEEL  FLYWHEEL  FLYWHEEL  FLYWHEEL  FLYWHEEL  FLYWHEEL  FLYWHEEL  FLYWHEEL
-            if (gamepad1.right_trigger > .1) {
+            if (gamepad1.right_trigger > .1 || gamepad2.right_trigger > .1) {
                flywheel.setVelocity(shootingSpeed);
             } else {
-                flywheel.setVelocity(offSpeed);
+                flywheel.setVelocity(idleSpeed);
             }
-            if (gamepad1.left_bumper) {
-                blocker.setPosition(0.34);
+            if (gamepad1.left_bumper || gamepad2.left_bumper) {
+                blocker.setPosition(blockerUP);
             } else {
-                blocker.setPosition(0.5);
+                blocker.setPosition(blockerDOWN);
             }
 //  LIMELIGHT  LIMELIGHT  LIMELIGHT  LIMELIGHT  LIMELIGHT  LIMELIGHT  LIMELIGHT  LIMELIGHT  LIMELIGHT  LIMELIGHT
 //
@@ -175,6 +175,7 @@ public class Flycode extends LinearOpMode {
             FR.setPower(frontRightPower);
             BL.setPower(backLeftPower);
             BR.setPower(backRightPower);
+//            flywheel.setVelocity(idleSpeed);
 
             // Show the elapsed game time and wheel power.
             telemetry.addData("Status", "Run Time: " + runtime.toString());
