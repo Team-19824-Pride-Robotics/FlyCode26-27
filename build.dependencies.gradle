@@ -20,5 +20,5 @@ dependencies {
     implementation 'com.pedropathing:tuning:1.0.1'
     //implementation 'com.acmerobotics.dashboard:dashboard:0.6.0'
     implementation 'com.pedropathing.ivy:pedro:1.1.1'
-    //implementation "com.bylazar:fullpanels:1.0.6"
+    implementation 'com.bylazar:fullpanels:1.0.16'
 }

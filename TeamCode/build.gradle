@@ -1,4 +1,17 @@
+buildscript {
+    repositories {
+        mavenCentral()
+        google()
+        maven { url "https://repo.dairy.foundation/releases" }
+    }
+    dependencies {
+        classpath "dev.frozenmilk:Load:0.3.2"
+    }
+}
+
+
 apply plugin: 'com.android.application'
+apply plugin: 'dev.frozenmilk.sinister.sloth.load'
 
 //
 // build.gradle in TeamCode
@@ -26,6 +39,6 @@ android {
 
 dependencies {
     implementation project(':FtcRobotController')
-    implementation 'com.acmerobotics.dashboard:dashboard:0.6.0'
+//    implementation 'com.acmerobotics.dashboard:dashboard:0.6.0'
     implementation 'org.ftclib.ftclib:core:2.1.1'
 }
