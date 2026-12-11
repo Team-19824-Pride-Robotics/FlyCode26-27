@@ -1,5 +1,3 @@
-
-
 package org.firstinspires.ftc.teamcode;
 
 import com.bylazar.configurables.annotations.Configurable;
@@ -56,27 +54,9 @@ public class Flycode extends LinearOpMode {
         flywheel = hardwareMap.get(DcMotorEx.class, "launch");
         blocker = hardwareMap.get(Servo.class, "blocker");
         flower = hardwareMap.get(Servo.class, "flower1");
+        flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-       // pollenFly = hardwareMap.get(DcMotorEx.class, "pollenFly");
-       // nectarFly = hardwareMap.get(DcMotorEx.class, "nectarFly");
-       // limelight = hardwareMap.get(Limelight3A.class, "limelight");
-       // limelight.pipelineSwitch(0);
-       // limelight.start();
-       // pollenFly.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
-       // pollenFly.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
-        // nectarFly.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
-        //nectarFly.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
 
-        // ########################################################################################
-        // !!!            IMPORTANT Drive Information. Test your motor directions.            !!!!!
-        // ########################################################################################
-        // Most robots need the motors on one side to be reversed to drive forward.
-        // The motor reversals shown here are for a "direct drive" robot (the wheels turn the same direction as the motor shaft)
-        // If your robot has additional gear reductions or uses a right-angled drive, it's important to ensure
-        // that your motors are turning in the correct direction.  So, start out with the reversals here, BUT
-        // when you first test your robot, push the left joystick forward and observe the direction the wheels turn.
-        // Reverse the direction (flip FORWARD <-> REVERSE ) of any wheel that runs backward
-        // Keep testing until ALL the wheels move the robot forward when you push the left joystick forward.
         FR.setDirection(DcMotor.Direction.REVERSE);
         BR.setDirection(DcMotor.Direction.REVERSE);
         flywheel.setDirection(DcMotor.Direction.REVERSE);
