@@ -41,11 +41,15 @@ public class Flycode_v4 extends LinearOpMode {
     public static int offSpeed = 0;
 
     // --- Tunable Limelight Auto-Aim & Clustering Constants (@Configurable) ---
-    public static int limelightPipeline = 0;
-    public static double aimkP = 0.025;
+    public static int limelightPipeline = 9;
+    public static double aimkP = 0.008;
     public static double minAimPower = 0.08;
     public static double aimDeadband = 1.5;
     public static boolean invertAim = false;
+
+    // Camera is 6 inches left of shooter centerline
+    public static double cameraLeftOffsetInches = 6.0;
+    public static double staticTxTrimDeg = 0.0;
 
     // Max angular distance (degrees) between tags to be considered the same hive cluster
     public static double clusterRadiusDeg = 8.0;
@@ -56,11 +60,13 @@ public class Flycode_v4 extends LinearOpMode {
     private static class TagCluster {
         double sumTx = 0;
         double sumTy = 0;
+        double sumDistMeters = 0;
         int count = 0;
 
-        void addTag(double tx, double ty) {
+        void addTag(double tx, double ty, double distMeters) {
             sumTx += tx;
             sumTy += ty;
+            sumDistMeters += distMeters;
             count++;
         }
 
@@ -70,6 +76,10 @@ public class Flycode_v4 extends LinearOpMode {
 
         double getCenterTy() {
             return sumTy / count;
+        }
+
+        double getCenterDistInches() {
+            return (sumDistMeters / count) * 39.3701;
         }
     }
 
@@ -87,6 +97,9 @@ public class Flycode_v4 extends LinearOpMode {
         for (LLResultTypes.FiducialResult tag : tags) {
             double tx = tag.getTargetXDegrees();
             double ty = tag.getTargetYDegrees();
+            double distMeters = (tag.getTargetPoseCameraSpace() != null)
+                    ? tag.getTargetPoseCameraSpace().getPosition().z
+                    : 0.0;
 
             TagCluster matchedCluster = null;
             double closestDist = clusterRadiusDeg;
@@ -104,10 +117,10 @@ public class Flycode_v4 extends LinearOpMode {
             }
 
             if (matchedCluster != null) {
-                matchedCluster.addTag(tx, ty);
+                matchedCluster.addTag(tx, ty, distMeters);
             } else {
                 TagCluster newCluster = new TagCluster();
-                newCluster.addTag(tx, ty);
+                newCluster.addTag(tx, ty, distMeters);
                 clusters.add(newCluster);
             }
         }
@@ -175,7 +188,14 @@ public class Flycode_v4 extends LinearOpMode {
             boolean isAligned = false;
 
             if (isAiming && targetCluster != null) {
-                double tx = targetCluster.getCenterTx();
+                double rawTx = targetCluster.getCenterTx();
+                double distInches = targetCluster.getCenterDistInches();
+
+                double parallaxOffsetDeg = (distInches > 1.0)
+                        ? Math.toDegrees(Math.atan2(cameraLeftOffsetInches, distInches))
+                        : 0.0;
+
+                double tx = -(rawTx - parallaxOffsetDeg - staticTxTrimDeg);
 
                 if (Math.abs(tx) > aimDeadband) {
                     double turnPower = tx * aimkP;
@@ -250,8 +270,8 @@ public class Flycode_v4 extends LinearOpMode {
             // Telemetry
             telemetry.addData("Status", "Run Time: " + runtime.toString());
             if (targetCluster != null) {
-                telemetry.addData("Highest Cluster", "Tags: %d | tx: %.2f | ty: %.2f",
-                        targetCluster.count, targetCluster.getCenterTx(), targetCluster.getCenterTy());
+                telemetry.addData("Highest Cluster", "Tags: %d | tx: %.2f | ty: %.2f | dist: %.1f in",
+                        targetCluster.count, targetCluster.getCenterTx(), targetCluster.getCenterTy(), targetCluster.getCenterDistInches());
             } else {
                 telemetry.addData("Highest Cluster", "None");
             }
