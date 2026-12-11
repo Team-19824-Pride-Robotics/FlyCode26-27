@@ -20,7 +20,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 // @Config exposes all 'public static' (non-final) fields to the FTC Dashboard web interface
 @Configurable
 @Disabled
-@TeleOp(name = "Flycode_v3", group = "Competition")
+@TeleOp(name = "Flycode_v3")
 public class Flycode_v3 extends LinearOpMode {
 
     // =========================================================================

@@ -13,7 +13,7 @@ import com.qualcomm.hardware.limelightvision.Limelight3A;
 
 
 @Configurable
-@TeleOp(name="Fly Code", group="Linear OpMode")
+@TeleOp(name="Fly Code")
 
 public class Flycode extends LinearOpMode {
 

@@ -16,7 +16,7 @@ import java.util.List;
 
 
 @Configurable
-@TeleOp(name="FlyCode_v2", group="Linear OpMode")
+@TeleOp(name="FlyCode_v2")
 
 public class Flycode_v2 extends LinearOpMode {
 

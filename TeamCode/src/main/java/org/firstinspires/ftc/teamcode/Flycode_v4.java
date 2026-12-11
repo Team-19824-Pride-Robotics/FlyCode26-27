@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Configurable
-@TeleOp(name="Fly Code", group="Linear OpMode")
+@TeleOp(name="Fly Code v4")
 public class Flycode_v4 extends LinearOpMode {
 
     private ElapsedTime runtime = new ElapsedTime();
