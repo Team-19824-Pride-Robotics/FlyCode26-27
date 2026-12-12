@@ -147,9 +147,9 @@ public class Flycode_v4 extends LinearOpMode {
         BR = hardwareMap.get(DcMotor.class, "bR");
         intake = hardwareMap.get(DcMotor.class, "intake");
         transfer = hardwareMap.get(DcMotor.class, "transfer");
-        flywheel = hardwareMap.get(DcMotorEx.class, "launch");
+        flywheel = hardwareMap.get(DcMotorEx.class, "flywheel");
         blocker = hardwareMap.get(Servo.class, "blocker");
-        flower = hardwareMap.get(Servo.class, "flower1");
+        flower = hardwareMap.get(Servo.class, "flower");
 
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
         limelight.pipelineSwitch(limelightPipeline);
@@ -225,7 +225,7 @@ public class Flycode_v4 extends LinearOpMode {
             }
 
             // INTAKE
-            if (gamepad1.a || gamepad1.dpad_up || gamepad2.a || gamepad2.dpad_up) {
+            if (gamepad1.a || gamepad1.dpad_up || gamepad2.a || gamepad2.dpad_up || gamepad1.right_trigger > 0.1) {
                 intake.setPower(1);
             } else if (gamepad1.b || gamepad1.dpad_down || gamepad2.b || gamepad2.dpad_down) {
                 intake.setPower(-1);
@@ -240,7 +240,7 @@ public class Flycode_v4 extends LinearOpMode {
             }
 
             // TRANSFER
-            if (gamepad1.dpad_up || gamepad2.dpad_up) {
+            if (gamepad1.dpad_up || gamepad2.dpad_up || gamepad1.right_trigger > 0.1) {
                 transfer.setPower(1);
             } else if (gamepad1.dpad_down || gamepad2.dpad_down) {
                 transfer.setPower(-1);

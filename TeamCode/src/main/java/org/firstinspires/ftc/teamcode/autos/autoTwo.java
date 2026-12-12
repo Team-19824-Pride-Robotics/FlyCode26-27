@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.pedropathing.follower.Follower;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
@@ -40,7 +41,7 @@ public class autoTwo extends OpMode {
     public static double blockerUP = 0.5;
     public static double blockerDOWN = 0.36;
     public static long intakeTime = 2000;
-    public static long launchTime = 1000;
+    public static long launchTime = 1500;
     public static long spinupTime = 2000;
     public static double targetFlywheelVel = 1500.0;
     public static double velTolerance = 50.0;
@@ -49,12 +50,12 @@ public class autoTwo extends OpMode {
 
     private final Pose startPose = poseFactory.of(56, 8, 270);
     private final Pose scorepreloadsPose = poseFactory.of(56, 12, 270);
-    private final Pose lineupFlower1Pose = poseFactory.of(18, 47, 180);
-    private final Pose intakeFlower1Pose = poseFactory.of(12, 47, 180);
-    private final Pose backupPose = poseFactory.of(18, 47, 180);
-    private final Pose scoreFlower1Pose = poseFactory.of(43.4584, 119.8131, 120);
-    private final Pose intakeFlower2Pose = poseFactory.of(46.58, 128.8455, 90);
-    private final Pose scoreFlower2Pose = poseFactory.of(43.6831, 120.2563, 120);
+    private final Pose lineupFlower1Pose = poseFactory.of(18, 41, 180);
+    private final Pose intakeFlower1Pose = poseFactory.of(15, 41, 180);
+    private final Pose backupPose = poseFactory.of(18, 41, 180);
+    private final Pose scoreFlower1Pose = poseFactory.of(43.4584, 115, 105);
+    private final Pose intakeFlower2Pose = poseFactory.of(46.58, 121.8455, 90);
+    private final Pose scoreFlower2Pose = poseFactory.of(43.6831, 115.2563, 105);
     private final Pose parkingPose = poseFactory.of(9.6469, 120.6034, 0);
 
     private Path scorepreloads() {
@@ -213,6 +214,11 @@ public class autoTwo extends OpMode {
         flywheel = hardwareMap.get(DcMotorEx.class, "flywheel");
         flywheel.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+
+        transfer.setDirection(DcMotor.Direction.FORWARD);
+        intake.setDirection(DcMotor.Direction.FORWARD);
+        flywheel.setDirection(DcMotor.Direction.REVERSE);
+
     }
 
     @Override
