@@ -56,17 +56,17 @@ public class Flycode_v5 extends LinearOpMode {
     private double lastTargetVel = 0.0;
 
     // --- Live-Tunable InterpLUT Points (@Configurable) ---
-    public static double lutDist1 = 36.0;
-    public static double lutVel1  = 1350.0;
+    public static double lutDist1 = 24.0;
+    public static double lutVel1  = 1320.0;
 
-    public static double lutDist2 = 60.0;
-    public static double lutVel2  = 1500.0;
+    public static double lutDist2 = 40.0;
+    public static double lutVel2  = 1430.0;
 
-    public static double lutDist3 = 84.0;
-    public static double lutVel3  = 1680.0;
+    public static double lutDist3 = 56.0;
+    public static double lutVel3  = 1550.0;
 
-    public static double lutDist4 = 108.0;
-    public static double lutVel4  = 1880.0;
+    public static double lutDist4 = 75.0;
+    public static double lutVel4  = 1720.0;
 
     private InterpLUT flywheelLUT = new InterpLUT();
     private double[] lastLutSnapshot = new double[8];
@@ -314,6 +314,7 @@ public class Flycode_v5 extends LinearOpMode {
             }
 
             boolean isAiming = (gamepad1.left_trigger > 0.1 || gamepad2.left_trigger > 0.1);
+            boolean isShooting = (gamepad1.right_trigger > 0.1 || gamepad2.right_trigger > 0.1);
             boolean isAligned = false;
 
             if (isAiming && targetCluster != null) {
@@ -354,7 +355,7 @@ public class Flycode_v5 extends LinearOpMode {
             }
 
             // INTAKE
-            if (gamepad1.a || gamepad1.dpad_up || gamepad2.a || gamepad2.dpad_up || gamepad1.right_trigger > 0.1) {
+            if (gamepad1.a || gamepad1.dpad_up || gamepad2.a || gamepad2.dpad_up || isShooting) {
                 intake.setPower(1);
             } else if (gamepad1.b || gamepad1.dpad_down || gamepad2.b || gamepad2.dpad_down) {
                 intake.setPower(-1);
@@ -369,7 +370,7 @@ public class Flycode_v5 extends LinearOpMode {
             }
 
             // TRANSFER
-            if (gamepad1.dpad_up || gamepad2.dpad_up || gamepad1.right_trigger > 0.1) {
+            if (gamepad1.dpad_up || gamepad2.dpad_up || isShooting) {
                 transfer.setPower(1);
             } else if (gamepad1.dpad_down || gamepad2.dpad_down) {
                 transfer.setPower(-1);
@@ -378,9 +379,7 @@ public class Flycode_v5 extends LinearOpMode {
             }
 
             // FLYWHEEL (CUSTOM PIDF + setPower) & BLOCKER
-            double targetFlywheelVel = (gamepad1.right_trigger > 0.1 || gamepad2.right_trigger > 0.1)
-                    ? shootingSpeed
-                    : idleSpeed;
+            double targetFlywheelVel = isShooting ? shootingSpeed : idleSpeed;
             double currentFlywheelVel = flywheel.getVelocity();
             double flywheelPower = computeFlywheelPower(targetFlywheelVel, currentFlywheelVel);
             flywheel.setPower(flywheelPower);
