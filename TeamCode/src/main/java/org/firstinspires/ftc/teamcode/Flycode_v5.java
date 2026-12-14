@@ -33,8 +33,8 @@ public class Flycode_v5 extends LinearOpMode {
     public Servo flower;
     private Limelight3A limelight;
 
-    public static double blockerUP = 0.5;
-    public static double blockerDOWN = 0.36;
+    public static double blockerUP = 0.8;
+    public static double blockerDOWN = 0.65;
     public static double flowerUP = 0.74;
     public static double flowerDOWN = 0.20;
 
@@ -44,7 +44,7 @@ public class Flycode_v5 extends LinearOpMode {
 
     // --- Custom Flywheel PIDF Gains for setPower() (@Configurable) ---
     // flywheelF ~= 1.0 / maxFreeSpeedTicksPerSec (e.g. 1.0 / 2400 ~= 0.00042)
-    public static double flywheelP = 0.0015;
+    public static double flywheelP = 0.003;
     public static double flywheelI = 0.0;
     public static double flywheelD = 0.0;
     public static double flywheelF = 0.00042;

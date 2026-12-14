@@ -31,8 +31,8 @@ public class Flycode_v4 extends LinearOpMode {
     public Servo flower;
     private Limelight3A limelight;
 
-    public static double blockerUP = 0.5;
-    public static double blockerDOWN = 0.36;
+    public static double blockerUP = 0.8;
+    public static double blockerDOWN = 0.65;
     public static double flowerUP = 0.74;
     public static double flowerDOWN = 0.20;
 

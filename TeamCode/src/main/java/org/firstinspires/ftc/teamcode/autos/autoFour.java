@@ -38,17 +38,25 @@ public class autoFour extends OpMode {
     public Servo blocker;
 
     public static double FLOWER_UP = 0.74;
-    public static double FLOWER_DOWN = 0.20;
-    public static double blockerUP = 0.5;
-    public static double blockerDOWN = 0.36;
-    public static long intakeTime = 2000;
-    public static long launchTime = 1500;
+    public static double FLOWER_DOWN = 0.23;
+//    public static double FLOWER_MID = 0.4;
+
+    public static double blockerUP = 0.8;
+    public static double blockerDOWN = 0.65;
+    public static long intakeTime1 = 1000;
+    public static long intakeTime2 = 1000;
+    public static long flowerWait = 500;
+
+    public static long launchTime = 1750;
     public static long spinupTime = 2000;
-    public static double targetFlywheelVel = 1500.0;
+    public static double targetFlywheelVel = 1540.0;
     public static double velTolerance = 50.0;
 
     // --- Custom Flywheel PIDF Gains for setPower() (@Configurable) ---
-    public static double flywheelP = 0.0015;
+
+
+    // up P if 4th one misses
+    public static double flywheelP = 0.003;
     public static double flywheelI = 0.0;
     public static double flywheelD = 0.0;
     public static double flywheelF = 0.00042;
@@ -64,11 +72,13 @@ public class autoFour extends OpMode {
 
     private final Pose startPose = poseFactory.of(56, 8, 270);
     private final Pose scorepreloadsPose = poseFactory.of(56, 12, 270);
-    private final Pose lineupFlower1Pose = poseFactory.of(18, 41, 180);
+    private final Pose lineupFlower1Pose = poseFactory.of(17, 41, 180);
     private final Pose intakeFlower1Pose = poseFactory.of(15, 41, 180);
+    private final Pose flowerShakePose1 = poseFactory.of(17, 41, 180);
     private final Pose backupPose = poseFactory.of(18, 41, 180);
     private final Pose scoreFlower1Pose = poseFactory.of(43.4584, 115, 105);
-    private final Pose intakeFlower2Pose = poseFactory.of(46.58, 121.8455, 90);
+    private final Pose intakeFlower2Pose = poseFactory.of(45, 120, 90);
+    private final Pose flowerShakePose2 = poseFactory.of(45, 117, 90);
     private final Pose scoreFlower2Pose = poseFactory.of(43.6831, 115.2563, 105);
     private final Pose parkingPose = poseFactory.of(9.6469, 120.6034, 0);
 
@@ -83,6 +93,12 @@ public class autoFour extends OpMode {
     private Path intakeflower1() {
         return Paths.line(lineupFlower1Pose, intakeFlower1Pose).constant(intakeFlower1Pose);
     }
+    private Path flowerShakeForward1() {
+        return Paths.line(intakeFlower1Pose, flowerShakePose1).constant(intakeFlower1Pose);
+    }
+    private Path flowerShakeBack1() {
+        return Paths.line(flowerShakePose1, intakeFlower1Pose).constant(intakeFlower1Pose);
+    }
 
     private Path backup() {
         return Paths.line(intakeFlower1Pose, backupPose).constant(backupPose);
@@ -95,7 +111,12 @@ public class autoFour extends OpMode {
     private Path intakeflower2() {
         return Paths.line(scoreFlower1Pose, intakeFlower2Pose).linear(scoreFlower1Pose, intakeFlower2Pose);
     }
-
+    private Path flowerShakeForward2() {
+        return Paths.line(intakeFlower2Pose, flowerShakePose2).constant(intakeFlower2Pose);
+    }
+    private Path flowerShakeBack2() {
+        return Paths.line(flowerShakePose2, intakeFlower2Pose).constant(intakeFlower2Pose);
+    }
     private Path scoreflower2() {
         return Paths.line(intakeFlower2Pose, scoreFlower2Pose).linear(intakeFlower2Pose, scoreFlower2Pose);
     }
@@ -195,7 +216,12 @@ public class autoFour extends OpMode {
                 ),
 
                 // wait for the pollen to be intaked
-                waitMs(intakeTime),
+                waitMs(intakeTime1),
+       follow(follower, flowerShakeForward1()),
+                waitMs(flowerWait),
+              follow(follower, flowerShakeBack1()),
+                waitMs(intakeTime2),
+
 
                 // back up to make sure your next path clears your alliance partner
                 parallel(
@@ -221,7 +247,11 @@ public class autoFour extends OpMode {
                 ),
 
                 // wait for the pollen to be intaked
-                waitMs(intakeTime),
+                waitMs(intakeTime1),
+                follow(follower, flowerShakeForward2()),
+                waitMs(flowerWait),
+                follow(follower, flowerShakeBack2()),
+                waitMs(intakeTime2),
 
                 follow(follower, scoreflower2()),
 
