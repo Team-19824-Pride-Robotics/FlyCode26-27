@@ -40,9 +40,8 @@ public class autoFour extends OpMode {
     public static double FLOWER_UP = 0.74;
     public static double FLOWER_DOWN = 0.23;
 //    public static double FLOWER_MID = 0.4;
-
     public static double blockerUP = 0.8;
-    public static double blockerDOWN = 0.65;
+    public static double blockerDOWN = 0.63;
     public static long intakeTime1 = 1000;
     public static long intakeTime2 = 1000;
     public static long flowerWait = 500;
@@ -51,6 +50,8 @@ public class autoFour extends OpMode {
     public static long spinupTime = 2000;
     public static double targetFlywheelVel = 1540.0;
     public static double velTolerance = 50.0;
+
+
 
     // --- Custom Flywheel PIDF Gains for setPower() (@Configurable) ---
 
