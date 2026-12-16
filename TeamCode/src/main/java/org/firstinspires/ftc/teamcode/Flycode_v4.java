@@ -33,8 +33,8 @@ public class Flycode_v4 extends LinearOpMode {
 
     public static double blockerUP = 0.8;
     public static double blockerDOWN = 0.65;
-    public static double flowerUP = 0.74;
-    public static double flowerDOWN = 0.23;
+    public static double flowerUP = 0.77;
+    public static double flowerDOWN = 0.278;
 
     public static int shootingSpeed = 1500;
     public static int idleSpeed = 750;
@@ -159,6 +159,10 @@ public class Flycode_v4 extends LinearOpMode {
         BR.setDirection(DcMotor.Direction.REVERSE);
         FL.setDirection(DcMotor.Direction.FORWARD);
         BL.setDirection(DcMotor.Direction.FORWARD);
+        FR.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        BR.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        FL.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        BL.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         flywheel.setDirection(DcMotor.Direction.REVERSE);
         flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
@@ -235,9 +239,22 @@ public class Flycode_v4 extends LinearOpMode {
 
             if (gamepad1.right_bumper || gamepad2.right_bumper) {
                 flower.setPosition(flowerDOWN);
+//                intake.setPower(1);
+//                transfer.setPower(1);
             } else {
                 flower.setPosition(flowerUP);
+//                intake.setPower(0);
+//                transfer.setPower(0);
             }
+
+            if (gamepad1.right_bumper || gamepad2.right_bumper) {
+                flower.setPosition(flowerDOWN);
+                intake.setPower(1);
+                transfer.setPower(1);
+            }
+
+
+
 
             // TRANSFER
             if (gamepad1.dpad_up || gamepad2.dpad_up || gamepad1.right_trigger > 0.1) {

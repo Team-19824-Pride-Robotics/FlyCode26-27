@@ -37,8 +37,8 @@ public class autoFour extends OpMode {
     private DcMotorEx flywheel;
     public Servo blocker;
 
-    public static double FLOWER_UP = 0.74;
-    public static double FLOWER_DOWN = 0.23;
+    public static double FLOWER_UP = 0.78;
+    public static double FLOWER_DOWN = 0.278;
 //    public static double FLOWER_MID = 0.4;
     public static double blockerUP = 0.8;
     public static double blockerDOWN = 0.63;
