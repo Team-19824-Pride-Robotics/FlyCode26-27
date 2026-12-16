@@ -1,325 +1,328 @@
 package org.firstinspires.ftc.teamcode.autos;
 
-import static com.pedropathing.ivy.Scheduler.schedule;
-import static com.pedropathing.ivy.commands.Commands.instant;
-import static com.pedropathing.ivy.commands.Commands.waitMs;
-import static com.pedropathing.ivy.groups.Groups.parallel;
-import static com.pedropathing.ivy.groups.Groups.sequential;
-import static com.pedropathing.ivy.pedro.PedroCommands.follow;
-
 import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.api.Paths;
-import com.pedropathing.api.PoseFactory;
-import com.pedropathing.follower.Follower;
-import com.pedropathing.ivy.Command;
-import com.pedropathing.ivy.Scheduler;
-import com.pedropathing.math.Pose;
-import com.pedropathing.paths.Path;
-import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
-
+import com.qualcomm.robotcore.util.ElapsedTime;
+import com.qualcomm.robotcore.util.Range;
+import com.pedropathing.follower.Follower;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import com.pedropathing.api.PoseFactory;
+import com.pedropathing.math.Pose;
+import com.pedropathing.paths.Path;
+import com.pedropathing.ivy.Scheduler;
+import com.pedropathing.ivy.Command;
+
+import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+import static com.pedropathing.ivy.groups.Groups.sequential;
+import static com.pedropathing.ivy.groups.Groups.parallel;
+import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.waitUntil;
+import static com.pedropathing.ivy.groups.Groups.race;
 
 @Configurable
 @Autonomous
 public class autoThree extends OpMode {
 
     private Follower follower;
-    private Servo flower, blocker;
+    private Servo flower;
+    private DcMotor intake;
+    private DcMotor transfer;
     private DcMotorEx flywheel;
-    private DcMotor intake, transfer;
+    public Servo blocker;
 
-    private static final double FLOWER_UP = 0.74;
-    private static final double FLOWER_DOWN = 0.20;
-    private static final double blockerUp = 0.5;
-    private static final double blockerDown = 0.36;
+    public static double FLOWER_UP = 0.78;
+    public static double FLOWER_DOWN = 0.278;
+    //    public static double FLOWER_MID = 0.4;
+    public static double blockerUP = 0.8;
+    public static double blockerDOWN = 0.63;
+    public static long intakeTime1 = 1000;
+    public static long intakeTime2 = 1000;
+    public static long flowerWait = 500;
 
+    public static long launchTime1 = 300;
+    public static long intakeBackTime = 150;
+    public static long launchTime2 = 1000;
 
-
-    //flower one and two time have to do with how long the auto intakes at the flower
-    private static final int flowerOneTime = 600;
-    private static final int flowerTwoTime = 600;
-
-
-    //flower wait has to do with how long the robot waits to give time for the flower thing to flip up/down (should be short)
-    private static final int flowerWait = 150;
-
-    //target velocity for flywheel
-    private static final int shootingSpeed = 1500;
-    //idle velocity for flywheel
-    private static final int flywheelIdle = 750;
-
-//how long the flywheel gets to spin up to target velocity
-    private static final int spinUpWait = 1000;
-
-    //how long we wait for the robot to shoot all 4 balls
-    private static final int shootingTime = 1500;
-
-    //ignore this
-private final String  fillerValue = "!";
+    public static long spinupTime = 2000;
+    public static double targetFlywheelVel = 1540.0;
+    public static double velTolerance = 50.0;
+    public static double intakeX1 = 15;
+    public static double intakeY2 = 120;
 
 
 
-//POSE POSE POSE POSE POSE POSE POSE POSE POSE POSE POSE POSE POSE POSE POSE POSE POSE POSE POSE POSE POSE POSE POSE POSE POSE POSE POSE POSE POSE POSE POSE
+    // --- Custom Flywheel PIDF Gains for setPower() (@Configurable) ---
 
 
+    // up P if 4th one misses
+    public static double flywheelP = 0.003;
+    public static double flywheelI = 0.0;
+    public static double flywheelD = 0.0;
+    public static double flywheelF = 0.00042;
+    public static double flywheelIntegralZone = 250.0;
 
+    private final ElapsedTime pidTimer = new ElapsedTime();
+    private double desiredFlywheelVel = 0.0;
+    private double integralSum = 0.0;
+    private double lastError = 0.0;
+    private double lastTargetVel = 0.0;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(56, 8, 90);
-    private final Pose scorepreloads = poseFactory.of(56, 12, 90);
-    private final Pose movetoflower1Start = poseFactory.of(56, 12, 180);
-    private final Pose movetoflower1 = poseFactory.of(18, 47, 180);
-    private final Pose intakeflower1 = poseFactory.of(12, 47, 180);
-    private final Pose backup = poseFactory.of(18, 47, 180);
-    private final Pose scoreflower1Start = poseFactory.of(18, 47, 180);
-    private final Pose scoreflower1 = poseFactory.of(57.0794, 128.2077, 270);
-    private final Pose scoreflower1Control1 = poseFactory.of(33.4434, 122.0699, 0);
-    private final Pose movetoflower2Start = poseFactory.of(57.0794, 128.2077, 270);
-    private final Pose movetoflower2 = poseFactory.of(46.6711, 120.78, 90);
-    private final Pose intakeflower2 = poseFactory.of(46.58, 128.8455, 90);
-    private final Pose backup2Start = poseFactory.of(46.58, 128.8455, 90);
-    private final Pose backup2 = poseFactory.of(43.6831, 120.2563, 120);
-
-    private final Pose scoreflower2Start = poseFactory.of(46.6913, 120.78, 90);
-    private final Pose scoreflower2 = poseFactory.of(57.0781, 128.2, 270);
-    private final Pose parkStart = poseFactory.of(43.6831, 120.2563, 0);
-    private final Pose park = poseFactory.of(9.6469, 120.6034, 0);
-
-
-
-
-
-
-
-
-
-    //PATHS PATHS PATHS PATHS PATHS PATHS PATHS PATHS PATHS PATHS PATHS PATHS PATHS PATHS PATHS PATHS PATHS PATHS PATHS PATHS PATHS PATHS
+    private final Pose startPose = poseFactory.of(56, 8, 270);
+    private final Pose scorepreloadsPose = poseFactory.of(56, 12, 270);
+    private final Pose lineupFlower1Pose = poseFactory.of(17, 41, 180);
+    private final Pose intakeFlower1Pose = poseFactory.of(intakeX1, 41, 180);
+    private final Pose flowerShakePose1 = poseFactory.of(17, 41, 180);
+    private final Pose backupPose = poseFactory.of(18, 41, 180);
+    private final Pose scoreFlower1Pose = poseFactory.of(43.4584, 115, 105);
+    private final Pose intakeFlower2Pose = poseFactory.of(45, intakeY2, 90);
+    private final Pose flowerShakePose2 = poseFactory.of(45, 117, 90);
+    private final Pose scoreFlower2Pose = poseFactory.of(43.6831, 115.2563, 105);
+    private final Pose parkingPose = poseFactory.of(9.6469, 120.6034, 0);
 
     private Path scorepreloads() {
-        return Paths.line(start, scorepreloads).linear(start, scorepreloads);
+        return Paths.line(startPose, scorepreloadsPose).linear(startPose, scorepreloadsPose);
     }
 
-    private Path movetoflower1() {
-        return Paths.line(movetoflower1Start, movetoflower1).linear(movetoflower1Start, movetoflower1);
+    private Path lineupFlower1() {
+        return Paths.line(scorepreloadsPose, lineupFlower1Pose).linear(scorepreloadsPose, lineupFlower1Pose);
     }
 
     private Path intakeflower1() {
-        return Paths.line(movetoflower1, intakeflower1).constant(intakeflower1);
+        return Paths.line(lineupFlower1Pose, intakeFlower1Pose).constant(intakeFlower1Pose);
+    }
+    private Path flowerShakeForward1() {
+        return Paths.line(intakeFlower1Pose, flowerShakePose1).constant(intakeFlower1Pose);
+    }
+    private Path flowerShakeBack1() {
+        return Paths.line(flowerShakePose1, intakeFlower1Pose).constant(intakeFlower1Pose);
     }
 
     private Path backup() {
-        return Paths.line(intakeflower1, backup).constant(backup);
+        return Paths.line(intakeFlower1Pose, backupPose).constant(backupPose);
     }
 
-    public Path scoreflower1() {
-        return Paths.curve(scoreflower1Start, scoreflower1Control1, scoreflower1).linear(scoreflower1Start, scoreflower1);
-    }
-
-    public Path movetoflower2() {
-        return Paths.line(movetoflower2Start, movetoflower2).linear(movetoflower2Start, movetoflower2);
+    private Path scoreflower1() {
+        return Paths.line(backupPose, scoreFlower1Pose).linear(backupPose, scoreFlower1Pose);
     }
 
     private Path intakeflower2() {
-        return Paths.line(scoreflower1, intakeflower2).constant(intakeflower2);
+        return Paths.line(scoreFlower1Pose, intakeFlower2Pose).linear(scoreFlower1Pose, intakeFlower2Pose);
     }
-
-    private Path backup2() {
-        return Paths.line(backup2Start, backup2).linear(backup2Start, backup2);
+    private Path flowerShakeForward2() {
+        return Paths.line(intakeFlower2Pose, flowerShakePose2).constant(intakeFlower2Pose);
     }
-
-    public Path scoreflower2() {
-        return Paths.line(scoreflower2Start, scoreflower2).linear(scoreflower2Start, scoreflower2);
+    private Path flowerShakeBack2() {
+        return Paths.line(flowerShakePose2, intakeFlower2Pose).constant(intakeFlower2Pose);
+    }
+    private Path scoreflower2() {
+        return Paths.line(intakeFlower2Pose, scoreFlower2Pose).linear(intakeFlower2Pose, scoreFlower2Pose);
     }
 
     private Path park() {
-        return Paths.line(parkStart, park).linear(parkStart, park);
+        return Paths.line(scoreFlower2Pose, parkingPose).linear(scoreFlower2Pose, parkingPose);
     }
 
-
-
-
-
-
-
-
-    //COMMANDS COMMANDS COMMANDS COMMANDS COMMANDS COMMANDS COMMANDS COMMANDS COMMANDS COMMANDS COMMANDS COMMANDS COMMANDS COMMANDS COMMANDS
-
-    private Command shoot(){
-       return sequential(
-                instant(() -> flywheel.setVelocity(shootingSpeed)),
-                instant(() -> blocker.setPosition(blockerUp)),
-                waitMs(spinUpWait),
-                instant(() -> transfer.setPower(1)),
-                instant(() -> intake.setPower(1)),
-                waitMs(shootingTime),
-                instant(() -> {
-                    flywheel.setVelocity(flywheelIdle);
-                    blocker.setPosition(blockerDown);
-                    intake.setPower(0);
-                    transfer.setPower(0);
-
-                } )
-        );
+    private boolean isFlywheelAtSpeed() {
+        return flywheel.getVelocity() >= (desiredFlywheelVel - velTolerance);
     }
 
-    private Command intake(){
-        return sequential(
-                instant(() -> {
+    /**
+     * Updates the custom PIDF velocity controller and applies motor power via setPower().
+     * Called every cycle in loop().
+     */
+    private double updateFlywheelPidf() {
+        double dt = pidTimer.seconds();
+        pidTimer.reset();
 
-                    intake.setPower(1);
-                    transfer.setPower(1);
-                } )
+        if (desiredFlywheelVel <= 0.0) {
+            integralSum = 0.0;
+            lastError = 0.0;
+            lastTargetVel = 0.0;
+            flywheel.setPower(0.0);
+            return 0.0;
+        }
 
-                );
+        if (Math.abs(desiredFlywheelVel - lastTargetVel) > 100.0) {
+            integralSum = 0.0;
+        }
+        lastTargetVel = desiredFlywheelVel;
+
+        double currentVelocity = flywheel.getVelocity();
+        double error = desiredFlywheelVel - currentVelocity;
+
+        if (dt > 0.0 && dt < 0.25) {
+            if (Math.abs(error) <= flywheelIntegralZone) {
+                integralSum += error * dt;
+            } else {
+                integralSum = 0.0;
+            }
+        }
+
+        double derivative = (dt > 0.0 && dt < 0.25) ? (error - lastError) / dt : 0.0;
+        lastError = error;
+
+        double feedForward = flywheelF * desiredFlywheelVel;
+        double output = feedForward
+                + (flywheelP * error)
+                + (flywheelI * integralSum)
+                + (flywheelD * derivative);
+
+        double power = Range.clip(output, 0.0, 1.0);
+        flywheel.setPower(power);
+        return power;
     }
 
-    private Command intakeOff(){
-        return sequential(
-                instant(() -> {
-
-                    intake.setPower(0);
-                    transfer.setPower(0);
-                } )
-
-        );
-    }
-
-    private Command flowerUp(){
-        return sequential(
-                instant(() -> flower.setPosition(FLOWER_UP)),
-               waitMs(flowerWait)
-        );
-    }
-    private Command flowerDown(){
-        return sequential(
-                instant(() -> flower.setPosition(FLOWER_DOWN)),
-                waitMs(flowerWait)
-        );
-    }
-
-
-
-
-
-
-
-    //AUTO PATHING AUTO PATHING AUTO PATHING AUTO PATHING AUTO PATHING AUTO PATHING AUTO PATHING AUTO PATHING AUTO PATHING AUTO PATHING AUTO PATHING
     private Command autoRoutine() {
         return sequential(
-
-                //moves forward so robot is in scoring position
-                follow(follower, scorepreloads()),
-
-                //runs all necessary commands to shoot (and also turns them off after)
-                shoot(),
-
-                //runs path to set up flower while lowering flower intake thingy
-            parallel(
-
-                     follow(follower, movetoflower1()),
-                        flowerDown()
-
-                 ),
-
-                //turns on intake and transfer
-                intake(),
-
-                //moves to intake the balls
-                follow(follower, intakeflower1()),
-
-                //waits an X amount of time to give robot to intake pollen
-                waitMs(flowerOneTime),
-
-                //backs up and turns intake off
+                // move up to the first scoring position while starting the flywheel, intake, and transfer
                 parallel(
+                        follow(follower, scorepreloads()),
+                        instant(() -> desiredFlywheelVel = targetFlywheelVel),
+                        instant(() -> intake.setPower(1)),
+                        instant(() -> transfer.setPower(1))
+                ),
 
+                // wait for the flywheel to get up to speed before launching (with a timeout just in case)
+                race(
+                        waitUntil(this::isFlywheelAtSpeed),
+                        waitMs(spinupTime)
+                ),
+
+                // move the blocker up to launch the pollen, wait until it's finished launching before moving
+                instant(() -> blocker.setPosition(blockerUP)),
+
+                waitMs(launchTime1),
+                instant(() -> intake.setPower(0)),
+                waitMs(intakeBackTime),
+                instant(() -> intake.setPower(1)),
+                waitMs(launchTime2),
+
+
+                instant(() -> intake.setPower(0)),
+                instant(() -> transfer.setPower(0)),
+
+                // line up to intake the first flower, put the blocker back down and put the flower ramp down 0.5 sec into the path
+                parallel(
+                        follow(follower, lineupFlower1()),
+                        instant(() -> blocker.setPosition(blockerDOWN)),
+                        sequential(
+                                waitMs(500),
+                                instant(() -> flower.setPosition(FLOWER_DOWN))
+                        )
+                ),
+
+                parallel(
+                        follow(follower, intakeflower1()),
+                        instant(() -> intake.setPower(1)),
+                        instant(() -> transfer.setPower(1))
+                ),
+
+                // wait for the pollen to be intaked
+                waitMs(intakeTime1),
+                follow(follower, flowerShakeForward1()),
+                waitMs(flowerWait),
+                follow(follower, flowerShakeBack1()),
+                waitMs(intakeTime2),
+
+
+                // back up to make sure your next path clears your alliance partner
+                parallel(
                         follow(follower, backup()),
-                        intakeOff()
-
+                        instant(() -> intake.setPower(0)),
+                        instant(() -> transfer.setPower(0))
                 ),
 
-                //brings flower thingy back up ( waited to not hit flower with thing when we swing up)
-                //moves to shoot the balls picked up from the first flower
                 parallel(
-
                         follow(follower, scoreflower1()),
-                        flowerUp()
-
+                        instant(() -> intake.setPower(1)),
+                        instant(() -> transfer.setPower(1))
                 ),
 
-                //shoots again
-                shoot(),
+                // move the blocker up to launch the pollen, wait until it's finished launching before moving
+                instant(() -> blocker.setPosition(blockerUP)),
 
-                //gets in position to pickup flower and brings flower thing down again
+                waitMs(launchTime1),
+                instant(() -> intake.setPower(0)),
+                waitMs(intakeBackTime),
+                instant(() -> intake.setPower(1)),
+                waitMs(launchTime2),
+
                 parallel(
-
-                        follow(follower, movetoflower2()),
-                        flowerDown()
-
+                        follow(follower, intakeflower2()),
+                        instant(() -> blocker.setPosition(blockerDOWN))
                 ),
 
-                //turns intake and transfer on
-                intake(),
+                // wait for the pollen to be intaked
+                waitMs(intakeTime1),
+                follow(follower, flowerShakeForward2()),
+                waitMs(flowerWait),
+                follow(follower, flowerShakeBack2()),
+                waitMs(intakeTime2),
 
-                //moves forward to pick up balls once more
-                follow(follower, intakeflower2()),
-
-                //gives robot times to intake the balls once more
-                waitMs(flowerTwoTime),
-
-                //backs up and stops intaking
-                parallel(
-
-                        follow(follower, backup2()),
-                        intakeOff()
-
-                ),
-
-                //moves flower thing back up
-                flowerUp(),
-
-                //moves to score 2nd set of balls
                 follow(follower, scoreflower2()),
 
-                //Shoots balls (tips 2nd time?)
-                shoot(),
+                // move the blocker up to launch the pollen, wait until it's finished launching before moving
+                instant(() -> blocker.setPosition(blockerUP)),
 
-                //parks
-                follow(follower, park())
+                waitMs(launchTime1),
+                instant(() -> intake.setPower(0)),
+                waitMs(intakeBackTime),
+                instant(() -> intake.setPower(1)),
+                waitMs(launchTime2),
 
-
-
-                //Good luck Saturday crew! i should be available if you need to text me - Ivan (if it is a code question please send a photo of the code in question)
+                // park and shut it all down
+                parallel(
+                        follow(follower, park()),
+                        instant(() -> blocker.setPosition(blockerDOWN)),
+                        instant(() -> flower.setPosition(FLOWER_UP)),
+                        instant(() -> intake.setPower(0)),
+                        instant(() -> transfer.setPower(0)),
+                        instant(() -> desiredFlywheelVel = 0.0)
+                )
         );
     }
 
-
-
-    //INIT % TELEMETERY INIT % TELEMETERY INIT % TELEMETERY INIT % TELEMETERY INIT % TELEMETERY INIT % TELEMETERY INIT % TELEMETERY INIT % TELEMETERY
     @Override
     public void init() {
         Scheduler.reset();
 
         follower = Constants.create(hardwareMap);
-        follower.setPose(start);
+        follower.setPose(startPose);
         follower.update();
 
-
-        flywheel = hardwareMap.get(DcMotorEx.class, "launch");
+        flower = hardwareMap.get(Servo.class, "flower");
+        flower.setPosition(FLOWER_UP);
+        blocker = hardwareMap.get(Servo.class, "blocker");
+        blocker.setPosition(blockerDOWN);
         intake = hardwareMap.get(DcMotor.class, "intake");
         transfer = hardwareMap.get(DcMotor.class, "transfer");
-        flower = hardwareMap.get(Servo.class, "flower1");
-        blocker = hardwareMap.get(Servo.class, "blocker");
-        flower.setPosition(FLOWER_UP);
+        flywheel = hardwareMap.get(DcMotorEx.class, "flywheel");
+        flywheel.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        flywheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        flywheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+
+        transfer.setDirection(DcMotor.Direction.FORWARD);
+        intake.setDirection(DcMotor.Direction.FORWARD);
+        flywheel.setDirection(DcMotor.Direction.REVERSE);
+
+        desiredFlywheelVel = 0.0;
+        integralSum = 0.0;
+        lastError = 0.0;
+        lastTargetVel = 0.0;
     }
 
     @Override
     public void start() {
+        pidTimer.reset();
         schedule(autoRoutine());
     }
 
@@ -327,11 +330,19 @@ private final String  fillerValue = "!";
     public void loop() {
         follower.update();
         Scheduler.execute();
+        double flywheelPower = updateFlywheelPidf();
 
         telemetry.addData("X", follower.pose().x());
         telemetry.addData("Y", follower.pose().y());
-        telemetry.addData("good luck caption", fillerValue);
         telemetry.addData("Heading", Math.toDegrees(follower.pose().heading()));
+        telemetry.addData("Flywheel", "Target: %.0f | Actual: %.0f | Power: %.2f",
+                desiredFlywheelVel, flywheel.getVelocity(), flywheelPower);
         telemetry.update();
+    }
+
+    @Override
+    public void stop() {
+        desiredFlywheelVel = 0.0;
+        flywheel.setPower(0.0);
     }
 }

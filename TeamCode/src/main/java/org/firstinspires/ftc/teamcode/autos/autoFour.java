@@ -46,10 +46,15 @@ public class autoFour extends OpMode {
     public static long intakeTime2 = 1000;
     public static long flowerWait = 500;
 
-    public static long launchTime = 1750;
+    public static long launchTime1 = 300;
+    public static long intakeBackTime = 150;
+    public static long launchTime2 = 1000;
+
     public static long spinupTime = 2000;
     public static double targetFlywheelVel = 1540.0;
     public static double velTolerance = 50.0;
+    public static double intakeX1 = 15;
+    public static double intakeY2 = 120;
 
 
 
@@ -73,12 +78,15 @@ public class autoFour extends OpMode {
 
     private final Pose startPose = poseFactory.of(56, 8, 270);
     private final Pose scorepreloadsPose = poseFactory.of(56, 12, 270);
+    private final Pose lineupCornerPose = poseFactory.of(9, 20, 270);
+    private final Pose intakeCornerPose = poseFactory.of(9, 12, 270);
+    private final Pose scoreToLineupPose = poseFactory.of(30, 115, 180);
     private final Pose lineupFlower1Pose = poseFactory.of(17, 41, 180);
-    private final Pose intakeFlower1Pose = poseFactory.of(15, 41, 180);
+    private final Pose intakeFlower1Pose = poseFactory.of(intakeX1, 41, 180);
     private final Pose flowerShakePose1 = poseFactory.of(17, 41, 180);
-    private final Pose backupPose = poseFactory.of(18, 41, 180);
+    private final Pose backupPose = poseFactory.of(18, 41, 90);
     private final Pose scoreFlower1Pose = poseFactory.of(43.4584, 115, 105);
-    private final Pose intakeFlower2Pose = poseFactory.of(45, 120, 90);
+    private final Pose intakeFlower2Pose = poseFactory.of(45, intakeY2, 90);
     private final Pose flowerShakePose2 = poseFactory.of(45, 117, 90);
     private final Pose scoreFlower2Pose = poseFactory.of(43.6831, 115.2563, 105);
     private final Pose parkingPose = poseFactory.of(9.6469, 120.6034, 0);
@@ -86,9 +94,23 @@ public class autoFour extends OpMode {
     private Path scorepreloads() {
         return Paths.line(startPose, scorepreloadsPose).linear(startPose, scorepreloadsPose);
     }
+    private Path lineupCorner() {
+        return Paths.line(scorepreloadsPose, lineupCornerPose).linear(scorepreloadsPose, lineupCornerPose);
+    }
+
+    private Path intakeCorner() {
+        return Paths.line(lineupCornerPose, intakeCornerPose).linear(lineupCornerPose, intakeCornerPose);
+    }
+    private Path cornerToBackup() {
+        return Paths.line(intakeCornerPose, backupPose).linear(intakeCornerPose, backupPose);
+    }
 
     private Path lineupFlower1() {
-        return Paths.line(scorepreloadsPose, lineupFlower1Pose).linear(scorepreloadsPose, lineupFlower1Pose);
+        return Paths.line(scoreToLineupPose, lineupFlower1Pose).linear(scoreToLineupPose, lineupFlower1Pose);
+    }
+
+    private Path scoreToLineup() {
+        return Paths.line(scoreFlower1Pose, scoreToLineupPose).linear(scoreFlower1Pose, scoreToLineupPose);
     }
 
     private Path intakeflower1() {
@@ -100,6 +122,7 @@ public class autoFour extends OpMode {
     private Path flowerShakeBack1() {
         return Paths.line(flowerShakePose1, intakeFlower1Pose).constant(intakeFlower1Pose);
     }
+
 
     private Path backup() {
         return Paths.line(intakeFlower1Pose, backupPose).constant(backupPose);
@@ -195,15 +218,70 @@ public class autoFour extends OpMode {
                 // move the blocker up to launch the pollen, wait until it's finished launching before moving
                 instant(() -> blocker.setPosition(blockerUP)),
 
-                waitMs(launchTime),
+                waitMs(launchTime1),
+                instant(() -> intake.setPower(0)),
+                waitMs(intakeBackTime),
+                instant(() -> intake.setPower(1)),
+                waitMs(launchTime2),
+
 
                 instant(() -> intake.setPower(0)),
                 instant(() -> transfer.setPower(0)),
+                instant(() -> blocker.setPosition(blockerDOWN)),
+
+
+                parallel(
+                        follow(follower, lineupCorner()),
+                        instant(() -> intake.setPower(1)),
+                        instant(() -> transfer.setPower(1)),
+                        sequential(
+                                waitMs(500),
+                                instant(() -> flower.setPosition(FLOWER_DOWN))
+                        )
+                ),
+
+                follow(follower, intakeCorner()),
+
+                waitMs(intakeTime2),
+                instant(() -> flower.setPosition(FLOWER_UP)),
+                waitMs(500),
+
+                parallel(
+                        follow(follower, cornerToBackup()),
+                        instant(() -> intake.setPower(0)),
+                        instant(() -> transfer.setPower(0))
+                ),
+                waitMs(300),
+
+                parallel(
+                        follow(follower, scoreflower1()),
+                        instant(() -> intake.setPower(1)),
+                        instant(() -> transfer.setPower(1))
+                ),
+
+
+                instant(() -> blocker.setPosition(blockerUP)),
+
+                waitMs(launchTime1),
+                instant(() -> intake.setPower(0)),
+                waitMs(intakeBackTime),
+                instant(() -> intake.setPower(1)),
+                waitMs(launchTime2),
+
+
+
+                parallel(
+                        follow(follower, scoreToLineup()),
+                        instant(() -> blocker.setPosition(blockerDOWN))
+                ),
+
+
+
+
 
                 // line up to intake the first flower, put the blocker back down and put the flower ramp down 0.5 sec into the path
                 parallel(
                         follow(follower, lineupFlower1()),
-                        instant(() -> blocker.setPosition(blockerDOWN)),
                         sequential(
                                 waitMs(500),
                                 instant(() -> flower.setPosition(FLOWER_DOWN))
@@ -240,7 +318,11 @@ public class autoFour extends OpMode {
                 // move the blocker up to launch the pollen, wait until it's finished launching before moving
                 instant(() -> blocker.setPosition(blockerUP)),
 
-                waitMs(launchTime),
+                waitMs(launchTime1),
+                instant(() -> intake.setPower(0)),
+                waitMs(intakeBackTime),
+                instant(() -> intake.setPower(1)),
+                waitMs(launchTime2),
 
                 parallel(
                         follow(follower, intakeflower2()),
@@ -259,7 +341,11 @@ public class autoFour extends OpMode {
                 // move the blocker up to launch the pollen, wait until it's finished launching before moving
                 instant(() -> blocker.setPosition(blockerUP)),
 
-                waitMs(launchTime),
+                waitMs(launchTime1),
+                instant(() -> intake.setPower(0)),
+                waitMs(intakeBackTime),
+                instant(() -> intake.setPower(1)),
+                waitMs(launchTime2),
 
                 // park and shut it all down
                 parallel(
