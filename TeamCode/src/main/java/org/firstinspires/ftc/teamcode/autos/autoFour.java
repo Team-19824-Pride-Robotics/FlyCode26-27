@@ -77,15 +77,16 @@ public class autoFour extends OpMode {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     private final Pose startPose = poseFactory.of(56, 8, 270);
-    private final Pose scorepreloadsPose = poseFactory.of(56, 12, 270);
+    private final Pose scorepreloadsPose = poseFactory.of(56, 14, 270);
     private final Pose lineupCornerPose = poseFactory.of(9, 20, 270);
-    private final Pose intakeCornerPose = poseFactory.of(9, 12, 270);
-    private final Pose scoreToLineupPose = poseFactory.of(30, 115, 180);
-    private final Pose lineupFlower1Pose = poseFactory.of(17, 41, 180);
+    private final Pose intakeCornerPose = poseFactory.of(9, 12.5, 270);
+    private final Pose cornerBackupPose = poseFactory.of(20, 20, 270);
+    private final Pose scoreToLineupPose = poseFactory.of(34, 115, 180);
+    private final Pose lineupFlower1Pose = poseFactory.of(34, 41, 180);
     private final Pose intakeFlower1Pose = poseFactory.of(intakeX1, 41, 180);
     private final Pose flowerShakePose1 = poseFactory.of(17, 41, 180);
-    private final Pose backupPose = poseFactory.of(18, 41, 90);
-    private final Pose scoreFlower1Pose = poseFactory.of(43.4584, 115, 105);
+    private final Pose backupPose = poseFactory.of(20, 41, 90);
+    private final Pose scoreFlower1Pose = poseFactory.of(38 ,115, 115);
     private final Pose intakeFlower2Pose = poseFactory.of(45, intakeY2, 90);
     private final Pose flowerShakePose2 = poseFactory.of(45, 117, 90);
     private final Pose scoreFlower2Pose = poseFactory.of(43.6831, 115.2563, 105);
@@ -101,8 +102,17 @@ public class autoFour extends OpMode {
     private Path intakeCorner() {
         return Paths.line(lineupCornerPose, intakeCornerPose).linear(lineupCornerPose, intakeCornerPose);
     }
+
+    private Path cornerToBackupHalfway() {
+        return Paths.line(intakeCornerPose, cornerBackupPose).linear(intakeCornerPose, cornerBackupPose);
+//                .with(Constants.foresightConfig.maxDecelerationScale.at(0.2),
+//                        (Constants.foresightConfig.maxPathSpeed.at(0.2)),
+//                        (Constants.foresightConfig.brakeAtEnd.at(false)));
+    }
     private Path cornerToBackup() {
-        return Paths.line(intakeCornerPose, backupPose).linear(intakeCornerPose, backupPose);
+        return Paths.line(cornerBackupPose, backupPose).linear(cornerBackupPose, backupPose)
+                .with(Constants.foresightConfig.maxDecelerationScale.at(0.25),
+                        (Constants.foresightConfig.maxPathSpeed.at(0.75)));
     }
 
     private Path lineupFlower1() {
@@ -205,7 +215,7 @@ public class autoFour extends OpMode {
                 parallel(
                         follow(follower, scorepreloads()),
                         instant(() -> desiredFlywheelVel = targetFlywheelVel),
-                        instant(() -> intake.setPower(1)),
+                        instant(() -> intake.setPower(0.6)),
                         instant(() -> transfer.setPower(1))
                 ),
 
@@ -221,7 +231,7 @@ public class autoFour extends OpMode {
                 waitMs(launchTime1),
                 instant(() -> intake.setPower(0)),
                 waitMs(intakeBackTime),
-                instant(() -> intake.setPower(1)),
+                instant(() -> intake.setPower(0.6)),
                 waitMs(launchTime2),
 
 
@@ -232,7 +242,7 @@ public class autoFour extends OpMode {
 
                 parallel(
                         follow(follower, lineupCorner()),
-                        instant(() -> intake.setPower(1)),
+                        instant(() -> intake.setPower(0.6)),
                         instant(() -> transfer.setPower(1)),
                         sequential(
                                 waitMs(500),
@@ -243,11 +253,13 @@ public class autoFour extends OpMode {
                 follow(follower, intakeCorner()),
 
                 waitMs(intakeTime2),
+
+                follow(follower, cornerToBackupHalfway()),
                 instant(() -> flower.setPosition(FLOWER_UP)),
                 waitMs(500),
 
                 parallel(
-                        follow(follower, cornerToBackup()),
+//                        follow(follower, cornerToBackup()),
                         instant(() -> intake.setPower(0)),
                         instant(() -> transfer.setPower(0))
                 ),
@@ -255,7 +267,7 @@ public class autoFour extends OpMode {
 
                 parallel(
                         follow(follower, scoreflower1()),
-                        instant(() -> intake.setPower(1)),
+                        instant(() -> intake.setPower(0.6)),
                         instant(() -> transfer.setPower(1))
                 ),
 
@@ -265,15 +277,17 @@ public class autoFour extends OpMode {
                 waitMs(launchTime1),
                 instant(() -> intake.setPower(0)),
                 waitMs(intakeBackTime),
-                instant(() -> intake.setPower(1)),
+                instant(() -> intake.setPower(0.6)),
                 waitMs(launchTime2),
 
 
+                instant(() -> blocker.setPosition(blockerDOWN)),
 
-                parallel(
+
+
                         follow(follower, scoreToLineup()),
-                        instant(() -> blocker.setPosition(blockerDOWN))
-                ),
+
+
 
 
 
@@ -290,7 +304,7 @@ public class autoFour extends OpMode {
 
                 parallel(
                         follow(follower, intakeflower1()),
-                        instant(() -> intake.setPower(1)),
+                        instant(() -> intake.setPower(0.6)),
                         instant(() -> transfer.setPower(1))
                 ),
 
@@ -311,7 +325,7 @@ public class autoFour extends OpMode {
 
                 parallel(
                         follow(follower, scoreflower1()),
-                        instant(() -> intake.setPower(1)),
+                        instant(() -> intake.setPower(0.6)),
                         instant(() -> transfer.setPower(1))
                 ),
 
@@ -321,7 +335,7 @@ public class autoFour extends OpMode {
                 waitMs(launchTime1),
                 instant(() -> intake.setPower(0)),
                 waitMs(intakeBackTime),
-                instant(() -> intake.setPower(1)),
+                instant(() -> intake.setPower(0.6)),
                 waitMs(launchTime2),
 
                 parallel(
@@ -344,7 +358,7 @@ public class autoFour extends OpMode {
                 waitMs(launchTime1),
                 instant(() -> intake.setPower(0)),
                 waitMs(intakeBackTime),
-                instant(() -> intake.setPower(1)),
+                instant(() -> intake.setPower(0.6)),
                 waitMs(launchTime2),
 
                 // park and shut it all down
